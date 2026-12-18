@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نتائج ألعاب التاريخ</title><style>
+:root{--navy:#173b91;--blue:#2456c7;--gold:#ffdf78;--ink:#17233d;--bg:#f1f4ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(135deg,#102c70,#2855bd);color:#fff;text-align:center;padding:30px 15px;border-radius:0 0 28px 28px}
+main{width:min(900px,93%);margin:24px auto}.card{background:white;border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 10px 28px #1d367014}
+h1{margin:8px}button{border:0;border-radius:12px;padding:12px 17px;background:var(--blue);color:white;font-weight:bold;font-size:15px;cursor:pointer}.gold{background:var(--gold);color:#173b91}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f4f6ff;border-radius:15px;padding:16px;text-align:center}.stat b{display:block;font-size:26px;color:var(--blue);margin-top:7px}
+table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:13px 8px;border-bottom:1px solid #e8edf7}th{color:#66738c}
+.pill{padding:5px 9px;border-radius:20px;background:#e9efff;color:#214aab;font-size:13px}.empty{text-align:center;color:#78849a;padding:35px 10px}
+details{margin-top:10px;background:#f7f8fd;padding:12px;border-radius:12px}summary{cursor:pointer;font-weight:bold}.correct{color:#128453}.wrong{color:#b53636}
+@media(max-width:600px){.stats{grid-template-columns:1fr}.table-wrap{overflow:auto}table{min-width:650px}}
+</style></head><body>
+<header><div>📚 منصة السيد أبو صالح</div><h1>📊 نتائج ألعاب التاريخ</h1><p>تابع أداءك وراجع إجاباتك السابقة</p></header>
+<main>
+<div class="card"><div class="stats"><div class="stat">عدد المحاولات<b id="count">0</b></div><div class="stat">أفضل نسبة<b id="best">0%</b></div><div class="stat">متوسط الدرجات<b id="avg">0%</b></div></div></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>سجل النتائج</h2><div><button onclick="location.href='game.html'">العودة للعبة</button> <button class="gold" onclick="clearResults()">مسح النتائج</button></div></div>
+<div class="table-wrap"><table><thead><tr><th>الطالب</th><th>الصف</th><th>الدرجة</th><th>النسبة</th><th>الوقت</th><th>التاريخ</th><th>المراجعة</th></tr></thead><tbody id="rows"></tbody></table></div><div class="empty" id="empty">لا توجد نتائج محفوظة حتى الآن. العب أول لعبة لتظهر نتيجتك هنا.</div></div>
+<div id="reviews"></div>
+</main>
+<script>
+const data=JSON.parse(localStorage.getItem("historyAttempts")||"[]");
+document.getElementById("count").textContent=data.length;
+document.getElementById("best").textContent=(data.length?Math.max(...data.map(x=>x.pct)):0)+"%";
+document.getElementById("avg").textContent=(data.length?Math.round(data.reduce((s,x)=>s+x.pct,0)/data.length):0)+"%";
+const rows=document.getElementById("rows"),reviews=document.getElementById("reviews");
+document.getElementById("empty").style.display=data.length?"none":"block";
+data.forEach((x,i)=>{
+ const tr=document.createElement("tr");
+ [x.name,x.grade,`${x.score}/${x.total}`,x.pct+"%",`${Math.floor(x.seconds/60)}:${String(x.seconds%60).padStart(2,"0")}`,x.date].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});
+ const td=document.createElement("td"),btn=document.createElement("button");btn.textContent="عرض";btn.onclick=()=>document.getElementById("review-"+i).scrollIntoView({behavior:"smooth"});td.appendChild(btn);tr.appendChild(td);rows.appendChild(tr);
+ const box=document.createElement("div");box.className="card";box.id="review-"+i;
+ const title=document.createElement("h3");title.textContent=`مراجعة محاولة ${i+1} — ${x.name}`;box.appendChild(title);
+ (x.details||[]).forEach((d,n)=>{const det=document.createElement("details"),sum=document.createElement("summary");sum.textContent=`${n+1}. ${d.question}`;const p=document.createElement("p");p.innerHTML=`إجابتك: <b>${escapeHtml(d.chosenAnswer)}</b><br>الإجابة الصحيحة: <b class="correct">${escapeHtml(d.correct)}</b><br>${escapeHtml(d.explanation)}`;det.append(sum,p);box.appendChild(det)});
+ reviews.appendChild(box);
+});
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function clearResults(){if(confirm("متأكد من مسح كل النتائج المحفوظة على هذا الجهاز؟")){localStorage.removeItem("historyAttempts");location.reload()}}
+</script></body></html>
